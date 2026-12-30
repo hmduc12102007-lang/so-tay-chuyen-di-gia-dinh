@@ -1,21 +1,25 @@
 # Sổ tay chuyến đi gia đình
 
-Trang lịch trình 4 ngày 3 đêm ở Quy Nhơn (09–12/02/2027). Go server dựng trang bằng `html/template`; phần tương tác hiện lưu trong trình duyệt và có thể mang theo trong link chia sẻ.
+Web Go cho chuyến Quy Nhơn 4 ngày 3 đêm (09–12/02/2027). Khi mở trang, Go API tải trạng thái chuyến đi từ PostgreSQL. Mọi thay đổi được tự lưu vào PostgreSQL; các thiết bị cùng mở app sẽ đọc cùng dữ liệu và tự nhận cập nhật mới.
 
-Gia đình tự thêm quán, món ngon, địa chỉ, người gợi ý, link video review và ảnh; mỗi quán có link Google Maps. Bạn chuyển sang “Duyệt & chỉnh sửa” để chọn ngày và duyệt quán vào lịch. Bảng chi tiêu ghi khoản nào, ai trả và số tiền rồi cộng tổng tự động. Danh sách cần mang cho phép tự thêm món, ghi chú riêng, chỉnh sửa và đánh dấu đã chuẩn bị. Chưa có PostgreSQL: dữ liệu lưu ở trình duyệt và đi theo link khi được chia sẻ.
+## Chạy local với pgAdmin và PostgreSQL
 
-## Chạy web bằng Go
+1. Trong pgAdmin, tạo database tên `family_trip` trên PostgreSQL local.
+2. Sao chép `.env.example` thành `.env` rồi điền đúng user và mật khẩu PostgreSQL trong `DATABASE_URL`.
+3. Chạy:
 
-```powershell
-go run .
-```
+   ```powershell
+   go run .
+   ```
 
-Mở `http://localhost:8080`.
+4. Mở `http://localhost:8080`.
 
-## Xuất bản tĩnh
+Go tự tạo bảng `family_trip_state` và bản ghi chuyến đi khi khởi động lần đầu. Không cần chạy SQL thủ công. Tệp `.env` không được đưa vào Git.
 
-```powershell
-go run . -export dist
-```
+## Đưa lên server
 
-Thư mục `dist` chứa `index.html` để xuất bản trên Sites. Bản hiện tại chưa dùng PostgreSQL; khi thêm database, có thể thay phần lưu trình duyệt bằng Go API và repository PostgreSQL.
+Chạy cùng ứng dụng Go và cấu hình biến môi trường `DATABASE_URL` trỏ tới PostgreSQL online. Mọi người dùng chung URL của server; dữ liệu được tải từ database khi mở trang, không cần gửi link mới sau mỗi thay đổi.
+
+## Xuất trang tĩnh
+
+`go run . -export dist` chỉ xuất HTML tĩnh để xem trước. Bản tĩnh không có API PostgreSQL; cần chạy Go server để tải và lưu dữ liệu chung.
